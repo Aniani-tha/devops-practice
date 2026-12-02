@@ -45,6 +45,7 @@ stages:
         artifact: 'first-webapp'
         publishLocation: 'pipeline'
 - stage: Deploy
+  dependsOn: Build
   jobs:
   - job: CD_Deploy_on_vm
     pool: 
