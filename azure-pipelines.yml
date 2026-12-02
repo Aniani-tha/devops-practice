@@ -12,8 +12,26 @@ pool:
 steps:
 - checkout: self
 - script: |
-    echo "Hello, Azure DevOps"
-    echo "My First DevOps pipeline"
-    echo "My first git code on Azure DevOps"
-  displayName: 'Run a one-line script'
+    echo "Validating html application..."
+    
+    if [ ! -f index.html ]; then
+      echo "html file not found"
+      exit 1
+    fi
+    
+    echo "html file found"
+
+    if ! grep -qi "<html>" index.html; then
+      echo "html opening tag not found"
+      exit 1
+    fi
+
+    if ! grep -qi "</html>" index.html; then
+      echo "html closing tag not found"
+      exit 1
+    fi
+
+    echo "HTML validation successfull !"
+  displayName: 'Validate html application'
+
 
