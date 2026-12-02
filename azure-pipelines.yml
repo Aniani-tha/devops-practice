@@ -34,4 +34,8 @@ steps:
     echo "HTML validation successfull !"
   displayName: 'Validate html application'
 
-
+- task: PublishPipelineArtifact@1
+  inputs:
+    targetPath: '$(Pipeline.Workspace)'
+    artifact: 'first-webapp'
+    publishLocation: 'pipeline'
