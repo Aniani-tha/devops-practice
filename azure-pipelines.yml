@@ -6,36 +6,55 @@
 trigger:
 - main
 
-pool:
-  vmImage: ubuntu-latest
+stages:
+- stage: Build
+  jobs:
+  - job: CI_Build_artifact_stage
 
-steps:
-- checkout: self
-- script: |
-    echo "Validating html application..."
-    
-    if [ ! -f index.html ]; then
-      echo "html file not found"
-      exit 1
-    fi
-    
-    echo "html file found"
+    pool:
+      vmImage: ubuntu-latest
 
-    if ! grep -qi "<html>" index.html; then
-      echo "html opening tag not found"
-      exit 1
-    fi
+    steps:
+    - checkout: self
+    - script: |
+        echo "Validating html application..."
+        
+        if [ ! -f index.html ]; then
+          echo "html file not found"
+          exit 1
+        fi
+        
+        echo "html file found"
 
-    if ! grep -qi "</html>" index.html; then
-      echo "html closing tag not found"
-      exit 1
-    fi
+        if ! grep -qi "<html>" index.html; then
+          echo "html opening tag not found"
+          exit 1
+        fi
 
-    echo "HTML validation successfull !"
-  displayName: 'Validate html application'
+        if ! grep -qi "</html>" index.html; then
+          echo "html closing tag not found"
+          exit 1
+        fi
 
-- task: PublishPipelineArtifact@1
-  inputs:
-    targetPath: '$(Pipeline.Workspace)'
-    artifact: 'first-webapp'
-    publishLocation: 'pipeline'
+        echo "HTML validation successfull !"
+      displayName: 'Validate html application'
+
+    - task: PublishPipelineArtifact@1
+      inputs:
+        targetPath: '$(Pipeline.Workspace)'
+        artifact: 'first-webapp'
+        publishLocation: 'pipeline'
+- stage: Deploy
+  jobs:
+  - job: CD_Deploy_on_vm
+    pool: 
+      vmImage: ubuntu-latest
+    steps:
+    - download: current
+      artifact: first-webapp
+    - task: CopyFilesOverSSH@0
+      inputs:
+        sshEndpoint: 'vm-ssh-connection'
+        contents: 'index.html'
+        targetFolder: '/var/www/html'
+        readyTimeout: '20000'
